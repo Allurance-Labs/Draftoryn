@@ -13,7 +13,7 @@ import {
   type GestureResponderEvent,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { useAppUser } from "../../src/auth/clerk";
+import { useAppUser } from "../../src/auth/neonAuth";
 import { getDefinition } from "../../src/engine/definitions/catalog";
 import {
   getUserSettings,

@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import { router } from "expo-router";
-import { useAppUser } from "../../src/auth/clerk";
+import { useAppUser } from "../../src/auth/neonAuth";
 import {
   Button,
   Card,

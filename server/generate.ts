@@ -22,31 +22,11 @@ export function resolveProviderKey(
   provider: AiProviderType,
   userKey?: string,
 ): { apiKey?: string; envVar: string } {
+  // Strict BYOK: Draftoryn does not supply server-side AI provider keys.
   if (userKey && userKey.trim()) {
     return { apiKey: userKey.trim(), envVar: "CLIENT_PROVIDED" };
   }
-  switch (provider) {
-    case "openai":
-      return {
-        apiKey: process.env.OPENAI_API_KEY || process.env.DRAFTORYN_AI_API_KEY || process.env.AI_API_KEY,
-        envVar: "OPENAI_API_KEY",
-      };
-    case "anthropic":
-      return {
-        apiKey: process.env.ANTHROPIC_API_KEY,
-        envVar: "ANTHROPIC_API_KEY",
-      };
-    case "groq":
-      return {
-        apiKey: process.env.GROQ_API_KEY,
-        envVar: "GROQ_API_KEY",
-      };
-    case "gemini":
-      return {
-        apiKey: process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY,
-        envVar: "GEMINI_API_KEY",
-      };
-  }
+  return { apiKey: undefined, envVar: `${provider.toUpperCase()}_API_KEY (BYOK required)` };
 }
 
 // Server-side generation entrypoint. Supports OpenAI, Anthropic, Groq, and Google Gemini.

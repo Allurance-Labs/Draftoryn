@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { useAppUser } from "../auth/clerk";
+import { useAppUser } from "../auth/neonAuth";
 import { Button, theme } from "./primitives";
 import { Dialog, Icon } from "./components";
 import { getUserSettings } from "../lib/userSettings";

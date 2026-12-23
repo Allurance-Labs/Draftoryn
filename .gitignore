@@ -12,3 +12,4 @@ coverage/
 *.err
 spec_extract.txt
 
+.neon

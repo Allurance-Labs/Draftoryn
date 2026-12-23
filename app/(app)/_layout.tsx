@@ -1,6 +1,6 @@
 import React from "react";
 import { Redirect, Slot } from "expo-router";
-import { useAppUser } from "../../src/auth/clerk";
+import { useAppUser } from "../../src/auth/neonAuth";
 import { AppShell } from "../../src/ui/AppShell";
 
 import Head from "expo-router/head";

@@ -1,5 +1,7 @@
-import { Image, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
-import { SignIn } from "@clerk/expo/web";
+import { useState } from "react";
+import { ActivityIndicator, Image, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Link, useRouter } from "expo-router";
+import { useNeonAuth } from "../../src/auth/neonAuth";
 import { theme, useTheme } from "../../src/ui/primitives";
 import { Icon } from "../../src/ui/components";
 import { AuthBrandPanel } from "../../src/ui/AuthBrandPanel";
@@ -8,6 +10,30 @@ export default function Login() {
   const { width } = useWindowDimensions();
   const isMobile = width < 860;
   const { mode, toggleTheme } = useTheme();
+  const { signInEmail } = useNeonAuth();
+  const router = useRouter();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async () => {
+    setError(null);
+    if (!email.trim() || !password) {
+      setError("Enter both your email and password.");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await signInEmail(email, password);
+      router.replace("/(app)/home");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Sign in failed.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <View style={[styles.screen, isMobile && { flexDirection: "column" }]}>
@@ -39,7 +65,60 @@ export default function Login() {
         ) : null}
 
         <View style={styles.formInner}>
-          <SignIn fallbackRedirectUrl="/(app)/home" signUpUrl="/(auth)/signup" />
+          <View style={styles.card}>
+            <Text style={styles.title}>Sign in to Draftoryn</Text>
+            <Text style={styles.subtitle}>Powered by Neon Auth (Better Auth)</Text>
+
+            {error ? (
+              <View style={styles.errorBox}>
+                <Text style={styles.errorText}>{error}</Text>
+              </View>
+            ) : null}
+
+            <Text style={styles.label}>EMAIL</Text>
+            <TextInput
+              style={styles.input}
+              value={email}
+              onChangeText={setEmail}
+              placeholder="you@company.com"
+              placeholderTextColor={theme.muted}
+              autoCapitalize="none"
+              autoComplete="email"
+              keyboardType="email-address"
+            />
+
+            <Text style={styles.label}>PASSWORD</Text>
+            <TextInput
+              style={styles.input}
+              value={password}
+              onChangeText={setPassword}
+              placeholder="••••••••"
+              placeholderTextColor={theme.muted}
+              secureTextEntry
+              autoComplete="password"
+              onSubmitEditing={handleSubmit}
+            />
+
+            <TouchableOpacity
+              style={[styles.button, submitting && { opacity: 0.7 }]}
+              onPress={handleSubmit}
+              disabled={submitting}
+              accessibilityRole="button"
+            >
+              {submitting ? (
+                <ActivityIndicator color="#FFFFFF" size="small" />
+              ) : (
+                <Text style={styles.buttonText}>Sign In</Text>
+              )}
+            </TouchableOpacity>
+
+            <View style={styles.footerRow}>
+              <Text style={styles.footerText}>Don&apos;t have an account? </Text>
+              <Link href="/(auth)/signup" style={styles.footerLink}>
+                Sign up
+              </Link>
+            </View>
+          </View>
         </View>
       </View>
     </View>
@@ -49,11 +128,7 @@ export default function Login() {
 const styles = StyleSheet.create({
   screen: { flex: 1, flexDirection: "row", backgroundColor: theme.bg },
   formPanel: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, position: "relative" },
-  topBar: {
-    position: "absolute",
-    top: 24,
-    right: 28,
-  },
+  topBar: { position: "absolute", top: 24, right: 28 },
   themeToggleBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -65,25 +140,58 @@ const styles = StyleSheet.create({
     borderColor: theme.border,
     backgroundColor: theme.surface,
   },
-  themeToggleText: {
+  themeToggleText: { fontFamily: theme.font.monoMedium, fontSize: 11, letterSpacing: 1, color: theme.text },
+  mobileBrand: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, marginBottom: 24 },
+  brandIcon: { width: 36, height: 36, borderRadius: 8 },
+  brandText: { fontFamily: theme.font.sansBlack, fontSize: 20, letterSpacing: 1.5, color: theme.text },
+  formInner: { width: "100%", maxWidth: 420 },
+  card: {
+    backgroundColor: theme.surface,
+    borderWidth: 1,
+    borderColor: theme.border,
+    borderRadius: 12,
+    padding: 28,
+  },
+  title: { fontFamily: theme.font.sansBold, fontSize: 22, color: theme.text, marginBottom: 4 },
+  subtitle: { fontFamily: theme.font.sans, fontSize: 13, color: theme.muted, marginBottom: 20 },
+  errorBox: {
+    backgroundColor: "rgba(220, 38, 38, 0.1)",
+    borderWidth: 1,
+    borderColor: "rgba(220, 38, 38, 0.3)",
+    borderRadius: 8,
+    padding: 10,
+    marginBottom: 14,
+  },
+  errorText: { fontFamily: theme.font.sans, fontSize: 13, color: "#ef4444" },
+  label: {
     fontFamily: theme.font.monoMedium,
     fontSize: 11,
     letterSpacing: 1,
-    color: theme.text,
+    color: theme.muted,
+    marginBottom: 6,
+    marginTop: 10,
   },
-  mobileBrand: {
-    flexDirection: "row",
+  input: {
+    height: 42,
+    borderWidth: 1,
+    borderColor: theme.border,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    color: theme.text,
+    backgroundColor: theme.bg,
+    fontFamily: theme.font.sans,
+    fontSize: 14,
+  },
+  button: {
+    height: 44,
+    borderRadius: 8,
+    backgroundColor: theme.accent,
     alignItems: "center",
     justifyContent: "center",
-    gap: 12,
-    marginBottom: 24,
+    marginTop: 22,
   },
-  brandIcon: { width: 36, height: 36, borderRadius: 8 },
-  brandText: {
-    fontFamily: theme.font.sansBlack,
-    fontSize: 20,
-    letterSpacing: 1.5,
-    color: theme.text,
-  },
-  formInner: { width: "100%", maxWidth: 420 },
+  buttonText: { fontFamily: theme.font.sansSemi, fontSize: 14, color: "#FFFFFF" },
+  footerRow: { flexDirection: "row", justifyContent: "center", marginTop: 18 },
+  footerText: { fontFamily: theme.font.sans, fontSize: 13, color: theme.muted },
+  footerLink: { fontFamily: theme.font.sansSemi, fontSize: 13, color: theme.accent },
 });

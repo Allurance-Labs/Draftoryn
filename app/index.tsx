@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Link, Redirect, useRouter } from "expo-router";
-import { useAppUser } from "../src/auth/clerk";
+import { useAppUser } from "../src/auth/neonAuth";
 import { Button, Card, Heading, theme } from "../src/ui/primitives";
 import { GradientText } from "../src/ui/GradientText";
 import { DocMark, ExportChips, PageStack, Reveal } from "../src/ui/DocGraphics";

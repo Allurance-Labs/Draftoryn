@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Image, Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { usePathname, useRouter } from "expo-router";
-import { useAppUser } from "../auth/clerk";
+import { useAppUser } from "../auth/neonAuth";
 import { Dialog, Icon } from "./components";
 import { Button, theme, useTheme } from "./primitives";
 import { useWorkspace } from "../context/WorkspaceContext";

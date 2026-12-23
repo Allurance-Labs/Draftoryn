@@ -13,7 +13,7 @@ import {
 import { Button, Heading, theme } from "./primitives";
 import { Icon } from "./components";
 import { saveOnboardingProgress, type OnboardingData } from "../data/onboarding";
-import type { AppUser } from "../auth/clerk";
+import type { AppUser } from "../auth/neonAuth";
 import { useRouter } from "expo-router";
 
 export type PersonaId = "client" | "cybersecurity_professional" | "technical_professional";

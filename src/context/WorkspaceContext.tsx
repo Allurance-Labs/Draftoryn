@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
-import { useAppUser } from "../auth/clerk";
+import { useAppUser } from "../auth/neonAuth";
 import {
   listWorkspaces,
   createWorkspace,

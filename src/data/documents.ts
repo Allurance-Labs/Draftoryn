@@ -2,7 +2,7 @@ import { clientHttp } from "./client";
 import { getPlatformStorage } from "../lib/storage";
 import { LocalRepository } from "../repository/local";
 import type { DocumentRecord, DocumentSummary } from "../repository/types";
-import type { AppUser } from "../auth/clerk";
+import type { AppUser } from "../auth/neonAuth";
 
 const localRepo = new LocalRepository(getPlatformStorage());
 

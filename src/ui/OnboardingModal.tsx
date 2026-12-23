@@ -11,7 +11,7 @@ import {
 import { Button, Heading, theme } from "./primitives";
 import { Icon, ProgressBar } from "./components";
 import { saveOnboardingProgress, type OnboardingData } from "../data/onboarding";
-import type { AppUser } from "../auth/clerk";
+import type { AppUser } from "../auth/neonAuth";
 
 const ROLES = [
   { id: "offensive_security", label: "Offensive Security / Pentester", icon: "Crosshair", desc: "RoE, penetration testing scopes, red team & vulnerability reports" },

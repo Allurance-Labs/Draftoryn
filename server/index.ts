@@ -9,7 +9,7 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { z } from "zod";
 
-import { verifyToken } from "@clerk/backend";
+import { createRemoteJWKSet, jwtVerify } from "jose";
 import { runGeneration, resolveProviderKey } from "./generate";
 import { AI_PROVIDERS, type AiProviderType, executeAiCall } from "../src/engine/ai/providers";
 import {
@@ -181,27 +181,42 @@ interface AuthUserClaims {
   picture?: string;
 }
 
+let cachedJwksUrl: string | undefined;
+let cachedJwks: ReturnType<typeof createRemoteJWKSet> | undefined;
+
+function getNeonJwks(): ReturnType<typeof createRemoteJWKSet> | null {
+  const jwksUrl = process.env.NEON_AUTH_JWKS_URL;
+  if (!jwksUrl) return null;
+  if (jwksUrl !== cachedJwksUrl || !cachedJwks) {
+    cachedJwksUrl = jwksUrl;
+    cachedJwks = createRemoteJWKSet(new URL(jwksUrl));
+  }
+  return cachedJwks;
+}
+
 async function authenticate(c: {
   req: { header: (k: string) => string | undefined };
 }): Promise<{ userId: string; claims?: AuthUserClaims } | null> {
+  const jwks = getNeonJwks();
   const auth = c.req.header("Authorization");
   if (auth && auth.startsWith("Bearer ")) {
     const token = auth.slice(7, 7 + 4096);
-    if (token.length > 0) {
+    if (token.length > 0 && jwks) {
       try {
-        if (process.env.CLERK_SECRET_KEY) {
-          const claims = await verifyToken(token, { secretKey: process.env.CLERK_SECRET_KEY });
-          if (claims?.sub) {
-            return {
-              userId: claims.sub,
-              claims: {
-                sub: claims.sub,
-                email: typeof claims.email === "string" ? claims.email : undefined,
-                name: typeof claims.name === "string" ? claims.name : undefined,
-                picture: typeof claims.picture === "string" ? claims.picture : undefined,
-              },
-            };
-          }
+        const issuer = process.env.NEON_AUTH_BASE_URL
+          ? new URL(process.env.NEON_AUTH_BASE_URL).origin
+          : undefined;
+        const { payload } = await jwtVerify(token, jwks, issuer ? { issuer } : undefined);
+        if (typeof payload.sub === "string" && payload.sub.length > 0) {
+          return {
+            userId: payload.sub,
+            claims: {
+              sub: payload.sub,
+              email: typeof payload.email === "string" ? payload.email : undefined,
+              name: typeof payload.name === "string" ? payload.name : undefined,
+              picture: typeof payload.image === "string" ? payload.image : undefined,
+            },
+          };
         }
       } catch {
         // Token verification failed — fall through to rejection below.
@@ -209,9 +224,9 @@ async function authenticate(c: {
     }
   }
 
-  // Fail closed: without a Clerk secret there is no verifier. A local
+  // Fail closed: without NEON_AUTH_JWKS_URL there is no verifier. A local
   // identity is ONLY issued with an explicit opt-in outside production.
-  if (!process.env.CLERK_SECRET_KEY) {
+  if (!process.env.NEON_AUTH_JWKS_URL) {
     if (allowDevAuth()) {
       return {
         userId: "dev_user",

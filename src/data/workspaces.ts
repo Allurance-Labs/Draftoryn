@@ -1,5 +1,5 @@
 import { clientHttp } from "./client";
-import type { AppUser } from "../auth/clerk";
+import type { AppUser } from "../auth/neonAuth";
 
 export interface WorkspaceRecord {
   id: string;

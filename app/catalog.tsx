@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Link, useRouter } from "expo-router";
-import { useAppUser } from "../src/auth/clerk";
+import { useAppUser } from "../src/auth/neonAuth";
 import { PublicHeader } from "../src/ui/PublicHeader";
 import { SeoHead } from "../src/ui/SeoHead";
 import { PUBLIC_PAGES } from "../src/ui/seo";

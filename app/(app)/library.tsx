@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { router } from "expo-router";
-import { useAppUser } from "../../src/auth/clerk";
+import { useAppUser } from "../../src/auth/neonAuth";
 import { listDocuments, deleteDocument } from "../../src/data/documents";
 import { useWorkspace } from "../../src/context/WorkspaceContext";
 import { CATEGORY_VISUALS } from "../../src/ui/categories";

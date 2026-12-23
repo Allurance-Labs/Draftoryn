@@ -1,8 +1,7 @@
 import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
 import { ActivityIndicator, Platform, Text, View } from "react-native";
-import { ClerkProvider } from "@clerk/expo";
-import { CLERK_PUBLISHABLE_KEY, getTokenCache } from "../src/auth/clerk";
+import { NeonAuthProvider, isNeonAuthConfigured } from "../src/auth/neonAuth";
 import { theme, ThemeProvider, THEME_CSS } from "../src/ui/primitives";
 import { SessionTimeoutProvider } from "../src/ui/SessionTimeoutProvider";
 import { WorkspaceProvider } from "../src/context/WorkspaceContext";
@@ -55,10 +54,10 @@ export default function RootLayout() {
   );
 
   if (!fontsLoaded && !isWeb) return <FontSplash />;
-  if (!CLERK_PUBLISHABLE_KEY) return <MissingKey />;
+  if (!isNeonAuthConfigured) return <MissingKey />;
 
   return (
-    <ClerkProvider publishableKey={CLERK_PUBLISHABLE_KEY} tokenCache={getTokenCache()}>
+    <NeonAuthProvider>
       <ThemeProvider>
         <WorkspaceProvider>
           <SessionTimeoutProvider>
@@ -85,6 +84,6 @@ export default function RootLayout() {
           </SessionTimeoutProvider>
         </WorkspaceProvider>
       </ThemeProvider>
-    </ClerkProvider>
+    </NeonAuthProvider>
   );
 }

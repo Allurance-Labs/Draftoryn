@@ -48,7 +48,7 @@ import {
 import { generateDocumentClient } from "../../src/data/generate";
 import { createDocumentRecord } from "../../src/data/documents";
 import { createVersion } from "../../src/engine/serialization";
-import { useAppUser } from "../../src/auth/clerk";
+import { useAppUser } from "../../src/auth/neonAuth";
 import { useWorkspace } from "../../src/context/WorkspaceContext";
 import type { DocumentStatus, FieldDef, GeneratedDocument } from "../../src/engine/types";
 import type { DocumentRecord, DocumentVersion } from "../../src/repository/types";

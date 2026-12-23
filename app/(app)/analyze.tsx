@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { useAppUser } from "../../src/auth/clerk";
+import { useAppUser } from "../../src/auth/neonAuth";
 import { Button, Card, EmptyState, Heading, Input, Spinner, theme } from "../../src/ui/primitives";
 import { Badge, SegmentedControl } from "../../src/ui/components";
 import { createDocumentRecord } from "../../src/data/documents";
